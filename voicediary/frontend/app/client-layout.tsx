@@ -2,20 +2,21 @@
 
 import { useEffect, ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import ThemeProvider from "@/components/shared/ThemeProvider";
-import Navbar from "@/components/shared/Navbar";
+import TopBar from "@/components/shared/TopBar";
+import BottomNav from "@/components/shared/BottomNav";
 import { useAuthStore } from "@/store/authStore";
 import api from "@/lib/api";
 import type { User } from "@/types";
 
-const PUBLIC_ROUTES = ["/login", "/signup", "/onboarding"];
+const PUBLIC_ROUTES = ["/", "/login", "/signup", "/onboarding"];
 
 export default function ClientLayout({ children }: { children: ReactNode }) {
   const { user, setUser, setToken, setLoading, isLoading } = useAuthStore();
   const pathname = usePathname();
   const router = useRouter();
 
-  const isPublicRoute = PUBLIC_ROUTES.some((r) => pathname.startsWith(r));
+  const isPublicRoute =
+    pathname === "/" || PUBLIC_ROUTES.some((r) => r !== "/" && pathname.startsWith(r));
 
   useEffect(() => {
     const init = async () => {
@@ -46,29 +47,34 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
     init();
   }, []);
 
+  const showNav = !isPublicRoute && user;
+
   return (
-    <ThemeProvider>
-      {!isPublicRoute && user && <Navbar />}
+    <>
+      {showNav && <TopBar />}
       <main
         className={
-          !isPublicRoute && user
-            ? "md:ml-64 md:pt-0 pt-0 pb-20 md:pb-0 min-h-screen min-h-[100dvh]"
-            : "min-h-screen min-h-[100dvh]"
+          showNav
+            ? "pb-28 min-h-[100dvh] bg-[var(--background)]"
+            : "min-h-[100dvh] bg-[var(--background)]"
         }
       >
         {isPublicRoute ? (
           children
         ) : isLoading ? (
-          <div className="flex items-center justify-center min-h-screen">
+          <div className="flex items-center justify-center min-h-[100dvh]">
             <div className="flex flex-col items-center gap-4">
-              <div className="w-12 h-12 rounded-full border-3 border-violet-500/30 border-t-violet-500 animate-spin" />
-              <p className="text-[var(--muted)] text-sm font-medium">Loading VoiceDiary...</p>
+              <div className="w-10 h-10 rounded-full border-[3px] border-[#b125c0]/25 border-t-[#90009f] animate-spin" />
+              <p className="text-[var(--on-surface-variant)] text-xs font-label uppercase tracking-[0.15em] font-semibold">
+                Loading SonicMed…
+              </p>
             </div>
           </div>
         ) : (
           children
         )}
       </main>
-    </ThemeProvider>
+      {showNav && <BottomNav role={user.role} />}
+    </>
   );
 }

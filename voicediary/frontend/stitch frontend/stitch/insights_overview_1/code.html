@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Luminous | Wellness Insights</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Manrope:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .plusJakartaSans { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .inter { font-family: 'Inter', sans-serif; }
+        .manrope { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-fixed-dim": "#b6c4ff",
+                      "secondary-fixed": "#dce1ff",
+                      "outline-variant": "#d6c0d2",
+                      "on-tertiary": "#ffffff",
+                      "background": "#fef7ff",
+                      "surface-container-high": "#ede6f1",
+                      "on-tertiary-fixed": "#1a1c1c",
+                      "inverse-surface": "#322f37",
+                      "on-tertiary-container": "#ececec",
+                      "surface-container-low": "#f9f1fd",
+                      "inverse-on-surface": "#f6eefa",
+                      "on-background": "#1d1a22",
+                      "surface-container": "#f3ebf7",
+                      "surface": "#fef7ff",
+                      "primary-container": "#b125c0",
+                      "on-error-container": "#93000a",
+                      "primary-fixed": "#ffd6fb",
+                      "tertiary-fixed": "#e2e2e2",
+                      "surface-bright": "#fef7ff",
+                      "inverse-primary": "#ffa9ff",
+                      "error": "#ba1a1a",
+                      "secondary-container": "#0056fd",
+                      "tertiary": "#515353",
+                      "surface-variant": "#e7e0eb",
+                      "on-surface-variant": "#524251",
+                      "secondary": "#0042c7",
+                      "on-primary-fixed-variant": "#7d008b",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary-fixed-variant": "#003ab2",
+                      "on-surface": "#1d1a22",
+                      "on-primary-container": "#ffe4fa",
+                      "on-primary-fixed": "#36003d",
+                      "tertiary-fixed-dim": "#c6c6c7",
+                      "surface-dim": "#dfd7e3",
+                      "surface-tint": "#a30db3",
+                      "surface-container-highest": "#e7e0eb",
+                      "error-container": "#ffdad6",
+                      "on-primary": "#ffffff",
+                      "primary": "#90009f",
+                      "on-error": "#ffffff",
+                      "outline": "#847182",
+                      "on-secondary-fixed": "#001550",
+                      "on-secondary-container": "#e4e7ff",
+                      "on-secondary": "#ffffff",
+                      "primary-fixed-dim": "#ffa9ff",
+                      "on-tertiary-fixed-variant": "#454747",
+                      "tertiary-fixed": "#e2e2e2"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem",
+                      "lg": "2rem",
+                      "xl": "3rem",
+                      "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": ["Plus Jakarta Sans"],
+                      "body": ["Inter"],
+                      "label": ["Manrope"]
+              }
+            },
+          }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background body-font overflow-x-hidden min-h-screen pb-24">
+<!-- Top AppBar -->
+<header class="bg-white/80 dark:bg-slate-950/80 backdrop-blur-md fixed top-0 w-full z-50 flex items-center justify-between px-6 h-16 w-full">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden">
+<img alt="Profile" data-alt="close-up portrait of a young professional woman with a calm expression against a soft studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcyY44S62gcK4D-GUgBeekUetT5INhElseRwQGselXIqk8vq_JSG3zWw2Ki-Y5RyTFo7zE4VwLJosd3bOOQ-J5saSgxGVipR961qsWSsyPoC71Dt9BhXGiIpA7401b5rRth4ftxAWWB2pwj29ydhfA1qMcIxie8oMFp-C8q_imbIESaS-vKNZmnUxlLSZDHj9VKLIQpDaM21_pVJKz7QoOYfHTd5snd7GzHm-qZa0lu2qQWIpIGMltsAKtHMz2gxBFyi53tE707NcB"/>
+</div>
+<h1 class="plusJakartaSans font-bold tracking-tight text-2xl font-bold bg-gradient-to-r from-fuchsia-600 to-blue-600 bg-clip-text text-transparent">Luminous</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-slate-500 hover:opacity-80 transition-opacity active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-5xl mx-auto space-y-8">
+<!-- Header Section -->
+<section class="space-y-2">
+<h2 class="plusJakartaSans text-4xl font-extrabold tracking-tighter text-primary">Intelligence Hub</h2>
+<p class="inter text-on-surface-variant font-medium">Your physiological synthesis and AI-driven path forward.</p>
+</section>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Weekly Health Report Card (Hero Card) -->
+<div class="md:col-span-8 group relative overflow-hidden bg-gradient-to-br from-primary to-secondary rounded-lg p-8 text-on-primary-container shadow-xl">
+<div class="absolute top-0 right-0 p-8 opacity-10">
+<span class="material-symbols-outlined text-[120px]" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div class="relative z-10 space-y-6">
+<div class="inline-flex items-center gap-2 bg-white/20 px-4 py-1 rounded-full text-sm font-label font-bold">
+<span class="material-symbols-outlined text-sm" data-icon="auto_graph">auto_graph</span>
+                        Weekly Health Report
+                    </div>
+<div class="space-y-4">
+<h3 class="plusJakartaSans text-3xl font-bold leading-tight">Your vitality score increased by 14% this week.</h3>
+<p class="inter opacity-90 max-w-md">Deep sleep cycles have stabilized, leading to improved cognitive performance during your peak focus hours (10 AM - 1 PM).</p>
+</div>
+<div class="flex flex-wrap gap-4 pt-4">
+<div class="glass-card rounded-lg p-4 flex-1 min-w-[140px] text-primary">
+<span class="manrope text-xs font-bold uppercase tracking-wider block opacity-70">Focus Score</span>
+<span class="plusJakartaSans text-2xl font-black">88/100</span>
+</div>
+<div class="glass-card rounded-lg p-4 flex-1 min-w-[140px] text-secondary">
+<span class="manrope text-xs font-bold uppercase tracking-wider block opacity-70">Recovery</span>
+<span class="plusJakartaSans text-2xl font-black">Optimal</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Risk Detection Alerts -->
+<div class="md:col-span-4 space-y-4">
+<h4 class="manrope text-sm font-bold tracking-widest text-on-surface-variant uppercase">Sentinel Alerts</h4>
+<div class="bg-error-container p-6 rounded-lg space-y-3 relative overflow-hidden group hover:scale-[1.02] transition-transform">
+<div class="flex items-center gap-3 text-on-error-container">
+<span class="material-symbols-outlined" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
+<span class="manrope font-bold text-sm">Action Required</span>
+</div>
+<h5 class="plusJakartaSans font-bold text-lg text-on-error-container">Slight increase in tremor detected</h5>
+<p class="inter text-sm text-on-error-container/80">Correlation found with high caffeine intake at 4 PM. Suggest monitoring for next 48 hours.</p>
+</div>
+<div class="bg-surface-container-high p-6 rounded-lg space-y-3 group hover:bg-surface-container-highest transition-colors">
+<div class="flex items-center gap-3 text-secondary">
+<span class="material-symbols-outlined text-sm" data-icon="water_drop">water_drop</span>
+<span class="manrope font-bold text-xs uppercase tracking-tighter">Biometric Shift</span>
+</div>
+<h5 class="plusJakartaSans font-bold text-base">Hydration dip detected</h5>
+<p class="inter text-xs text-on-surface-variant">Skin conductance levels indicate minor dehydration during your afternoon session.</p>
+</div>
+</div>
+<!-- Personalized Recommendations -->
+<div class="md:col-span-12 space-y-6">
+<div class="flex justify-between items-end">
+<h4 class="plusJakartaSans text-2xl font-bold">Personalized Path</h4>
+<button class="text-primary font-label text-sm font-bold flex items-center gap-1 hover:underline">View All <span class="material-symbols-outlined text-sm" data-icon="chevron_right">chevron_right</span></button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+<!-- Recommendation Card 1 -->
+<div class="bg-surface-container-low p-6 rounded-lg border-l-4 border-primary space-y-4 shadow-sm hover:shadow-md transition-shadow">
+<div class="w-10 h-10 rounded-full bg-primary-fixed-dim flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="air">air</span>
+</div>
+<div>
+<h5 class="plusJakartaSans font-bold text-lg">Guided Breathing</h5>
+<p class="inter text-sm text-on-surface-variant mt-1">Calibrate your nervous system after the detected spike in cortisol at 2 PM.</p>
+</div>
+<button class="w-full py-2 bg-primary text-on-primary rounded-full manrope font-bold text-sm hover:opacity-90 active:scale-95 transition-all">Start Session</button>
+</div>
+<!-- Recommendation Card 2 -->
+<div class="bg-surface-container-low p-6 rounded-lg border-l-4 border-secondary space-y-4 shadow-sm hover:shadow-md transition-shadow">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined" data-icon="bed">bed</span>
+</div>
+<div>
+<h5 class="plusJakartaSans font-bold text-lg">Adjust Sleep Prep</h5>
+<p class="inter text-sm text-on-surface-variant mt-1">Move wind-down to 9:30 PM to align with your naturally earlier circadian dip tonight.</p>
+</div>
+<button class="w-full py-2 bg-secondary text-on-secondary rounded-full manrope font-bold text-sm hover:opacity-90 active:scale-95 transition-all">Update Routine</button>
+</div>
+<!-- Recommendation Card 3 -->
+<div class="bg-surface-container-low p-6 rounded-lg border-l-4 border-tertiary-container space-y-4 shadow-sm hover:shadow-md transition-shadow">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed-dim flex items-center justify-center text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined" data-icon="nutrition">nutrition</span>
+</div>
+<div>
+<h5 class="plusJakartaSans font-bold text-lg">Magnesium Boost</h5>
+<p class="inter text-sm text-on-surface-variant mt-1">Add leafy greens or seeds to dinner to support muscle recovery from your high-intensity load.</p>
+</div>
+<button class="w-full py-2 bg-surface-container-high text-on-surface rounded-full manrope font-bold text-sm hover:bg-surface-container-highest transition-all">Add to Plan</button>
+</div>
+</div>
+</div>
+<!-- Lifestyle Suggestions Section -->
+<div class="md:col-span-12">
+<div class="bg-surface-container-highest rounded-xl p-8 flex flex-col md:flex-row gap-8 items-center">
+<div class="w-full md:w-1/3 aspect-video md:aspect-square rounded-lg overflow-hidden relative">
+<img alt="Lifestyle" class="object-cover w-full h-full" data-alt="minimalist yoga studio with soft sunlight streaming through large windows and a single yoga mat" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOIFB7YJV4INkUqBGFg2u1Aiyz2Qv7fiLOIf4RL55WLQISCxbXfyZxuleNepZbAm65bDNni1diYsVAjO9jxWKKxl1RnVhotzSarkXS0GNdog_qBI7KjSf0WHQN1pG6m1fAMRDcA3YlK5Cv_rB2isjpvZ7aiSoqa8KUhqFZwgYr3mnt5pDJG7RVN3RQCTL3NZGDNomNl5oOC4B3a3fkVicYqyhTNI3OHwukSdL2MZ0YS0U1LeCq9l2tlD1NwoYgMzGFSofHhmWWlB7H"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/40 to-transparent"></div>
+</div>
+<div class="flex-1 space-y-6">
+<div class="space-y-2">
+<span class="manrope font-bold text-primary tracking-widest text-xs uppercase">Curated Discovery</span>
+<h4 class="plusJakartaSans text-2xl font-bold">Nature-Based Cognitive Reset</h4>
+<p class="inter text-on-surface-variant">Data shows you spend 94% of your time indoors. Research correlates a 20-minute 'Green Break' with a 30% reduction in digital fatigue. We've identified three local parks on your commute route.</p>
+</div>
+<div class="flex flex-wrap gap-3">
+<span class="px-4 py-2 bg-surface-container-lowest rounded-full text-xs font-bold manrope shadow-sm">Forest Bathing</span>
+<span class="px-4 py-2 bg-surface-container-lowest rounded-full text-xs font-bold manrope shadow-sm">Circadian Light</span>
+<span class="px-4 py-2 bg-surface-container-lowest rounded-full text-xs font-bold manrope shadow-sm">Auditory Calm</span>
+</div>
+<div class="pt-2">
+<button class="bg-primary px-8 py-3 rounded-full text-on-primary font-bold manrope hover:shadow-lg transition-all active:scale-95">Explore Parks Near Me</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-2 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl z-50 rounded-t-[3rem] shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-2 hover:bg-fuchsia-50 dark:hover:bg-slate-800/50 rounded-full tap-highlight-transparent active:scale-90 transition-all" href="{{DATA:SCREEN:SCREEN_6}}">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="label-md manrope font-medium text-[10px]">Portal</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-2 hover:bg-fuchsia-50 dark:hover:bg-slate-800/50 rounded-full tap-highlight-transparent active:scale-90 transition-all" href="{{DATA:SCREEN:SCREEN_11}}">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span class="label-md manrope font-medium text-[10px]">Trends</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-2 hover:bg-fuchsia-50 dark:hover:bg-slate-800/50 rounded-full tap-highlight-transparent active:scale-90 transition-all" href="{{DATA:SCREEN:SCREEN_4}}">
+<span class="material-symbols-outlined" data-icon="forum">forum</span>
+<span class="label-md manrope font-medium text-[10px]">AI Chat</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-800 dark:text-fuchsia-200 rounded-full px-4 py-2 tap-highlight-transparent active:scale-90 transition-all" href="{{DATA:SCREEN:SCREEN_8}}">
+<span class="material-symbols-outlined" data-icon="description" style="font-variation-settings: 'FILL' 1;">description</span>
+<span class="label-md manrope font-medium text-[10px]">Insights</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 px-4 py-2 hover:bg-fuchsia-50 dark:hover:bg-slate-800/50 rounded-full tap-highlight-transparent active:scale-90 transition-all" href="{{DATA:SCREEN:SCREEN_9}}">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="label-md manrope font-medium text-[10px]">Settings</span>
+</a>
+</nav>
+</body></html>

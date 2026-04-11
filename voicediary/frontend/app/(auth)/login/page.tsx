@@ -3,136 +3,175 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
-import { motion } from "framer-motion";
-import { Eye, EyeOff, Mic, LogIn } from "lucide-react";
 import api from "@/lib/api";
-import { setTokens, setStoredUser } from "@/lib/auth";
 import { useAuthStore } from "@/store/authStore";
 import type { TokenResponse } from "@/types";
 
-interface LoginForm {
-  email: string;
-  password: string;
-}
-
 export default function LoginPage() {
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>();
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const { setUser, setToken } = useAuthStore();
+  const { setToken, setUser } = useAuthStore();
 
-  const onSubmit = async (data: LoginForm) => {
-    setLoading(true);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
     setError("");
 
     try {
-      const res = await api.post<TokenResponse>("/auth/login", data);
-      const { token, refresh_token, user_data } = res.data;
-
-      setTokens(token, refresh_token);
-      setStoredUser(user_data as unknown as Record<string, unknown>);
-      setUser(user_data);
-      setToken(token);
-
-      if (user_data.role === "doctor") {
+      const res = await api.post<TokenResponse>("/auth/login", { email, password });
+      
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("refresh_token", res.data.refresh_token);
+      localStorage.setItem("user", JSON.stringify(res.data.user_data));
+      
+      setToken(res.data.token);
+      setUser(res.data.user_data);
+      
+      if (res.data.user_data.role === "doctor") {
         router.push("/doctor/dashboard");
       } else {
         router.push("/patient/dashboard");
       }
-    } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { detail?: string } } };
-      setError(axiosErr.response?.data?.detail || "Login failed. Please try again.");
+    } catch (err: any) {
+      const detail = err.response?.data?.detail;
+      if (typeof detail === "string") setError(detail);
+      else if (Array.isArray(detail)) setError(detail.map((d: any) => d.msg || JSON.stringify(d)).join(", "));
+      else setError("Invalid email or password");
     } finally {
-      setLoading(false);
+      setIsLoading(false);
+    }
+  };
+
+  const handleDemoLogin = async () => {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      let res;
+      try {
+         // Attempt login first
+        res = await api.post<TokenResponse>("/auth/login", { email: "demo@sonicmed.app", password: "demo123" });
+      } catch (err) {
+        // If failed, auto-create the demo user
+        await api.post("/auth/signup", { name: "Demo Patient", email: "demo@sonicmed.app", password: "demo123", role: "patient", age: 30 });
+        res = await api.post<TokenResponse>("/auth/login", { email: "demo@sonicmed.app", password: "demo123" });
+      }
+      
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("refresh_token", res.data.refresh_token);
+      localStorage.setItem("user", JSON.stringify(res.data.user_data));
+      
+      setToken(res.data.token);
+      setUser(res.data.user_data);
+      
+      router.push("/patient/dashboard");
+    } catch (err: any) {
+      const detail = err.response?.data?.detail;
+      if (typeof detail === "string") setError(detail);
+      else if (Array.isArray(detail)) setError(detail.map((d: any) => d.msg || JSON.stringify(d)).join(", "));
+      else setError("Demo access failed");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background gradient orbs */}
-      <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-violet-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-3xl" />
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-[var(--background)]">
+      {/* Background Decorative Elements */}
+      <div className="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-[#90009f]/10 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-[-10%] left-[-10%] w-[400px] h-[400px] bg-[#0042c7]/10 rounded-full blur-[80px] pointer-events-none"></div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md relative z-10"
-      >
-        {/* Logo */}
+      <div className="w-full max-w-md relative z-10 animate-fade-in-up">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-500 mb-4 shadow-lg shadow-violet-500/25">
-            <Mic className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-[#90009f] to-[#b125c0] mb-6 shadow-xl shadow-[#90009f]/20">
+            <span className="material-symbols-outlined text-white text-3xl">mic</span>
           </div>
-          <h1 className="text-3xl font-bold gradient-text">VoiceDiary</h1>
-          <p className="text-[var(--muted)] mt-2">Sign in to your health account</p>
+          <h1 className="font-headline text-3xl font-extrabold tracking-tight text-[#1d1a22] mb-2">Welcome Back</h1>
+          <p className="text-[#524251] font-body">Sign in to continue your wellness journey</p>
         </div>
 
-        {/* Form Card */}
-        <div className="glass-card p-8">
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm"
-              >
-                {error}
-              </motion.div>
-            )}
+        <div className="glass-card p-8 shadow-xl">
+          {error && (
+            <div className="mb-6 p-4 rounded-xl bg-[#ba1a1a]/10 border border-[#ba1a1a]/20 text-[#ba1a1a] text-sm font-medium flex items-center gap-2">
+              <span className="material-symbols-outlined text-[20px]">error</span>
+              {error}
+            </div>
+          )}
 
+          <form onSubmit={handleSubmit} className="space-y-6 stagger-children">
             <div>
-              <label className="block text-sm font-medium text-[var(--foreground)] mb-2">Email</label>
+              <label className="block font-label text-xs uppercase tracking-widest font-bold text-[#524251] mb-2">
+                Email Address
+              </label>
               <input
                 type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                {...register("email", { required: "Email is required" })}
               />
-              {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[var(--foreground)] mb-2">Password</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  {...register("password", { required: "Password is required" })}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--foreground)]"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+              <div className="flex justify-between items-center mb-2">
+                <label className="block font-label text-xs uppercase tracking-widest font-bold text-[#524251]">
+                  Password
+                </label>
+                <Link href="#" className="text-xs font-bold text-[#90009f] hover:underline">
+                  Forgot?
+                </Link>
               </div>
-              {errors.password && <p className="text-red-400 text-xs mt-1">{errors.password.message}</p>}
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full py-4 rounded-xl bg-gradient-to-br from-[#90009f] to-[#b125c0] text-white font-bold text-lg shadow-xl shadow-[#90009f]/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-70 disabled:hover:scale-100 flex items-center justify-center"
+            >
+              {isLoading ? (
+                <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
-                <>
-                  <LogIn className="w-4 h-4" />
-                  Sign In
-                </>
+                "Sign In"
               )}
             </button>
-          </form>
 
-          <p className="text-center text-sm text-[var(--muted)] mt-6">
-            Don&apos;t have an account?{" "}
-            <Link href="/signup" className="text-violet-400 hover:text-violet-300 font-medium">
-              Sign Up
-            </Link>
-          </p>
+            <div className="relative flex items-center py-2">
+              <div className="flex-grow border-t border-[#f3ebf7]"></div>
+              <span className="flex-shrink-0 mx-4 font-label text-[10px] font-bold uppercase tracking-widest text-[#847182]">or</span>
+              <div className="flex-grow border-t border-[#f3ebf7]"></div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={isLoading}
+              className="w-full py-4 rounded-xl border-2 border-[#f3ebf7] bg-white text-[#1d1a22] font-bold text-lg hover:border-[#90009f] hover:bg-[#90009f]/5 active:scale-[0.98] transition-all disabled:opacity-70 disabled:hover:scale-100 flex items-center justify-center gap-2"
+            >
+              <span className="material-symbols-outlined text-[#90009f]">bolt</span>
+              Quick Demo Access
+            </button>
+          </form>
+          
+          <div className="mt-8 text-center">
+            <p className="text-sm text-[#524251]">
+              Don't have an account?{" "}
+              <Link href="/signup" className="font-bold text-[#90009f] hover:underline">
+                Start Free Trial
+              </Link>
+            </p>
+          </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

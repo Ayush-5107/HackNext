@@ -1,218 +1,127 @@
 "use client";
 
-import { useState } from "react";
 import { useAuthStore } from "@/store/authStore";
-import { useForm } from "react-hook-form";
-import api from "@/lib/api";
-import { Settings as SettingsIcon, User, Phone, Plus, Trash2, Save, Shield, Palette, Bell } from "lucide-react";
-import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 export default function SettingsPage() {
-  const { user, setUser } = useAuthStore();
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [contacts, setContacts] = useState(user?.sos_contacts || []);
-  const [newName, setNewName] = useState("");
-  const [newPhone, setNewPhone] = useState("");
+  const { user, logout } = useAuthStore();
+  const router = useRouter();
 
-  const { register, handleSubmit } = useForm({
-    defaultValues: {
-      theme: user?.settings?.theme || "dark",
-      font_size: user?.settings?.font_size || "medium",
-      language: user?.settings?.language || "english",
-      reminder_time: user?.settings?.reminder_time || "08:00",
-    },
-  });
+  if (!user) return null;
 
-  const onSubmitSettings = async (data: Record<string, string>) => {
-    setSaving(true);
-    try {
-      await api.put("/settings/update", data);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    } catch {
-      // ignore
-    }
-    setSaving(false);
-  };
-
-  const addContact = () => {
-    if (!newName || !newPhone) return;
-    setContacts([...contacts, { name: newName, phone: newPhone }]);
-    setNewName("");
-    setNewPhone("");
-  };
-
-  const removeContact = (idx: number) => {
-    setContacts(contacts.filter((_, i) => i !== idx));
-  };
-
-  const saveContacts = async () => {
-    setSaving(true);
-    try {
-      await api.put("/settings/sos", { contacts });
-      const updatedUser = { ...user, sos_contacts: contacts };
-      setUser(updatedUser as typeof user & { sos_contacts: typeof contacts });
-      localStorage.setItem("user", JSON.stringify(updatedUser));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    } catch {
-      // ignore
-    }
-    setSaving(false);
+  const handleLogout = () => {
+    logout();
+    router.push("/");
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 max-w-2xl mx-auto space-y-6">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-3"
-      >
-        <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
-          <SettingsIcon className="w-5 h-5 text-violet-400" />
-        </div>
-        <div>
-          <h1 className="text-heading text-[var(--foreground)]">Settings</h1>
-          <p className="text-xs text-[var(--muted)]">Manage your profile and preferences</p>
-        </div>
-      </motion.div>
+    <div className="max-w-2xl mx-auto px-6 pt-24 pb-32 animate-fade-in-up">
+      {/* Hero Section */}
+      <header className="mb-10 text-center md:text-left">
+        <h1 className="text-4xl md:text-5xl font-extrabold font-headline text-[var(--on-surface)] tracking-tight mb-2">Settings</h1>
+        <p className="text-[var(--on-surface-variant)] font-label text-lg">Personalize your SonicMed experience.</p>
+      </header>
 
-      {/* Profile Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className="glass-card p-5"
-      >
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-violet-500/20">
-            {user?.name?.charAt(0)?.toUpperCase()}
+      {/* Profile Quick Card */}
+      <section className="mb-8">
+        <div className="bg-[var(--surface-container-low)] rounded-2xl p-6 flex items-center justify-between group transition-all hover:bg-[var(--surface-container)] cursor-pointer">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-[var(--primary)]/10 rounded-full text-[var(--primary)]">
+              <span className="material-symbols-outlined">person</span>
+            </div>
+            <div>
+              <h2 className="text-xl font-bold font-headline text-[var(--on-surface)]">{user.name}</h2>
+              <p className="text-sm font-label text-[var(--on-surface-variant)]">{user.email}</p>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-[var(--foreground)] text-lg">{user?.name}</p>
-            <p className="text-sm text-[var(--muted)] truncate">{user?.email}</p>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 font-medium capitalize">
-                {user?.role}
-              </span>
-              <span className="text-[10px] text-[var(--muted)] font-mono">{user?.user_id}</span>
+          <div className="p-2 rounded-full hover:bg-white active:scale-90 transition-all">
+            <span className="material-symbols-outlined text-[var(--primary)]">chevron_right</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Settings List */}
+      <div className="space-y-4">
+        {/* App Preferences */}
+        <div className="pt-2">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-[var(--primary)]/60 font-label mb-4 px-2">App Preferences</h3>
+          <div className="space-y-2">
+            {/* Notifications */}
+            <button className="w-full text-left bg-[var(--surface-container-lowest)] p-5 rounded-2xl flex items-center justify-between group hover:bg-[var(--surface-container-low)] transition-all">
+              <div className="flex items-center gap-4">
+                <span className="material-symbols-outlined text-[var(--secondary)]">notifications_active</span>
+                <span className="font-medium font-body text-[var(--on-surface)]">Notifications</span>
+              </div>
+              <span className="text-xs font-label text-[var(--on-surface-variant)] bg-[var(--surface-container)] px-3 py-1 rounded-full">Active</span>
+            </button>
+            {/* Language */}
+            <button className="w-full text-left bg-[var(--surface-container-lowest)] p-5 rounded-2xl flex items-center justify-between group hover:bg-[var(--surface-container-low)] transition-all">
+              <div className="flex items-center gap-4">
+                <span className="material-symbols-outlined text-[var(--secondary)]">language</span>
+                <span className="font-medium font-body text-[var(--on-surface)]">Language</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-label text-[var(--on-surface-variant)] capitalize">{user.language || "English"}</span>
+                <span className="material-symbols-outlined text-[var(--outline-variant)]">navigate_next</span>
+              </div>
+            </button>
+            {/* Appearance */}
+            <div className="w-full bg-[var(--surface-container-lowest)] p-5 rounded-2xl flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <span className="material-symbols-outlined text-[var(--secondary)]">dark_mode</span>
+                <span className="font-medium font-body text-[var(--on-surface)]">Appearance</span>
+              </div>
+              <div className="flex items-center bg-[var(--surface-container)] p-1 rounded-full">
+                <button className="px-4 py-1 rounded-full bg-white text-xs font-bold font-label text-[var(--primary)] shadow-sm">Light</button>
+                <button className="px-4 py-1 rounded-full text-xs font-bold font-label text-[var(--on-surface-variant)]">Dark</button>
+              </div>
             </div>
           </div>
         </div>
-      </motion.div>
 
-      {/* App Settings */}
-      <motion.form
-        onSubmit={handleSubmit(onSubmitSettings)}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="glass-card p-5 space-y-5"
-      >
-        <div className="flex items-center gap-2 mb-1">
-          <Palette className="w-4 h-4 text-cyan-400" />
-          <h2 className="font-semibold text-[var(--foreground)]">Preferences</h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="text-label mb-2 block">Theme</label>
-            <select {...register("theme")}>
-              <option value="dark">🌙 Dark</option>
-              <option value="light">☀️ Light</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-label mb-2 block">Font Size</label>
-            <select {...register("font_size")}>
-              <option value="small">Small</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-label mb-2 block">Language</label>
-            <select {...register("language")}>
-              <option value="english">🇬🇧 English</option>
-              <option value="hindi">🇮🇳 Hindi</option>
-              <option value="marathi">🇮🇳 Marathi</option>
-            </select>
-          </div>
-          <div>
-            <label className="text-label mb-2 block flex items-center gap-1.5">
-              <Bell className="w-3 h-3" /> Reminder Time
-            </label>
-            <input type="time" {...register("reminder_time")} />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button type="submit" disabled={saving} className="btn-primary">
-            {saving ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
-            Save Settings
-          </button>
-          {saved && (
-            <motion.span
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="text-sm text-green-400 font-medium"
-            >
-              ✓ Saved!
-            </motion.span>
-          )}
-        </div>
-      </motion.form>
-
-      {/* SOS Contacts */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15 }}
-        className="glass-card p-5 space-y-4"
-      >
-        <div className="flex items-center gap-2 mb-1">
-          <Shield className="w-4 h-4 text-red-400" />
-          <h2 className="font-semibold text-[var(--foreground)]">Emergency Contacts</h2>
-          <span className="text-xs text-[var(--muted)] ml-auto">{contacts.length} contact{contacts.length !== 1 ? 's' : ''}</span>
-        </div>
-
-        {contacts.length === 0 && (
-          <div className="text-center py-6">
-            <Phone className="w-8 h-8 text-[var(--muted)] mx-auto mb-2 opacity-30" />
-            <p className="text-sm text-[var(--muted)]">No emergency contacts added yet</p>
-          </div>
-        )}
-
-        {contacts.map((c, i) => (
-          <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--hover)]">
-            <div className="w-9 h-9 rounded-lg bg-red-500/10 flex items-center justify-center text-red-400 text-sm font-bold">
-              {c.name.charAt(0).toUpperCase()}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-[var(--foreground)]">{c.name}</p>
-              <p className="text-xs text-[var(--muted)]">{c.phone}</p>
-            </div>
-            <button onClick={() => removeContact(i)} className="w-8 h-8 rounded-lg flex items-center justify-center text-red-400 hover:bg-red-500/10 transition-colors touch-target">
-              <Trash2 className="w-4 h-4" />
+        {/* Trust & Safety */}
+        <div className="pt-6">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-[var(--primary)]/60 font-label mb-4 px-2">Trust &amp; Safety</h3>
+          <div className="space-y-2">
+            <button className="w-full text-left bg-[var(--surface-container-lowest)] p-5 rounded-2xl flex items-center justify-between group hover:bg-[var(--surface-container-low)] transition-all">
+              <div className="flex items-center gap-4">
+                <span className="material-symbols-outlined text-[var(--secondary)]">accessibility_new</span>
+                <span className="font-medium font-body text-[var(--on-surface)]">Accessibility</span>
+              </div>
+              <span className="material-symbols-outlined text-[var(--outline-variant)]">navigate_next</span>
+            </button>
+            <button className="w-full text-left bg-[var(--surface-container-lowest)] p-5 rounded-2xl flex items-center justify-between group hover:bg-[var(--surface-container-low)] transition-all">
+              <div className="flex items-center gap-4">
+                <span className="material-symbols-outlined text-[var(--secondary)]">shield</span>
+                <span className="font-medium font-body text-[var(--on-surface)]">Privacy &amp; Security</span>
+              </div>
+              <span className="material-symbols-outlined text-[var(--outline-variant)]">navigate_next</span>
+            </button>
+            <button className="w-full text-left bg-[var(--surface-container-lowest)] p-5 rounded-2xl flex items-center justify-between group hover:bg-[var(--surface-container-low)] transition-all border border-transparent hover:border-[var(--primary)]/10">
+              <div className="flex items-center gap-4">
+                <span className="material-symbols-outlined text-[var(--error)]">emergency_share</span>
+                <span className="font-medium font-body text-[var(--on-surface)]">Emergency Contacts</span>
+              </div>
+              <span className="material-symbols-outlined text-[var(--outline-variant)]">navigate_next</span>
             </button>
           </div>
-        ))}
-
-        <div className="flex gap-2">
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Name" className="flex-1" />
-          <input value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="Phone" className="flex-1" />
-          <button onClick={addContact} className="btn-secondary flex-shrink-0 touch-target" disabled={!newName || !newPhone}>
-            <Plus className="w-4 h-4" />
-          </button>
         </div>
+      </div>
 
-        <button onClick={saveContacts} disabled={saving} className="btn-primary w-full">
-          <Save className="w-4 h-4" />
-          Save Contacts
+      {/* Logout */}
+      <div className="mt-12 flex flex-col items-center gap-6">
+        <button
+          onClick={handleLogout}
+          className="w-full py-4 px-8 rounded-2xl bg-[var(--surface-container-high)] text-[var(--error)] font-headline font-bold flex items-center justify-center gap-3 transition-all active:scale-[0.98] hover:bg-[var(--error)]/5"
+        >
+          <span className="material-symbols-outlined">logout</span>
+          Logout from Account
         </button>
-      </motion.div>
+        <div className="text-center">
+          <p className="text-[10px] font-label text-[var(--on-surface-variant)]/40 uppercase tracking-[0.2em]">SonicMed Sanctuary v1.0.0</p>
+          <p className="text-[10px] font-label text-[var(--on-surface-variant)]/40 mt-1">Made with light for your well-being</p>
+        </div>
+      </div>
     </div>
   );
 }
