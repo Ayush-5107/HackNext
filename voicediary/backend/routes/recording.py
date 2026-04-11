@@ -12,10 +12,7 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 
 from db.database import get_supabase
 from routes.auth import get_current_user
-from services.audio_processing import preprocess_audio
-from services.feature_extraction import extract_features
-from services.scoring import compute_health_score
-from services.ml_model import predict_anomaly
+from services.pipeline.pipeline_runner import PipelineRunner
 
 logger = logging.getLogger("voicediary.recording")
 router = APIRouter()
@@ -69,37 +66,81 @@ async def upload_recording(
     with open(filepath, "wb") as f:
         f.write(content)
 
-    # Process audio in background thread
+    # Fetch history for trend analysis
+    hist_result = sb.table("sessions").select("features").eq("patient_id", patient_id).order("timestamp", desc=False).limit(10).execute()
+    history = [r["features"] for r in hist_result.data if r.get("features")]
+
+    # Process audio with PipelineRunner
     try:
-        processed_path = await asyncio.to_thread(preprocess_audio, filepath)
-        features = await asyncio.to_thread(extract_features, processed_path)
-        score_data = compute_health_score(features)
-        anomaly = await asyncio.to_thread(predict_anomaly, features)
-    except Exception as exc:
-        logger.error("Processing failed: %s", exc)
-        features = {}
-        score_data = {"health_score": 75, "score_band": "yellow", "risk_flags": {
-            "parkinson": 0, "asthma": 0, "cardiac": 0, "depression": 0, "stroke": 0
-        }, "alert_flag": False, "alert_reason": None}
+        runner = PipelineRunner()
+        explained_result = await asyncio.to_thread(runner.run, filepath, history)
+        
+        features = explained_result.features.to_dict()
+        health_score = explained_result.scored.overall_health_score
+        
+        if health_score >= 80:
+            score_band = "green"
+        elif health_score >= 60:
+            score_band = "yellow"
+        elif health_score >= 40:
+            score_band = "orange"
+        else:
+            score_band = "red"
+            
+        # Shim new diseases to old frontend keys
+        risk_flags = {
+            "parkinson": next((d.risk_score / 100.0 for d in explained_result.scored.disease_scores if d.disease_name == "parkinsons"), 0),
+            "asthma": next((d.risk_score / 100.0 for d in explained_result.scored.disease_scores if d.disease_name == "respiratory"), 0),
+            "cardiac": next((d.risk_score / 100.0 for d in explained_result.scored.disease_scores if d.disease_name == "neurological"), 0),
+            "depression": next((d.risk_score / 100.0 for d in explained_result.scored.disease_scores if d.disease_name == "depression"), 0),
+            "stroke": next((d.risk_score / 100.0 for d in explained_result.scored.disease_scores if d.disease_name == "dementia"), 0),
+        }
+        
+        alert_flag = any(v > 0.65 for v in risk_flags.values())
         anomaly = 0.0
+        
+        # Collect XAI explanations for debugging/enrichment
+        xai_message = explained_result.summary_message
+        if explained_result.explanations:
+            xai_additions = [ex.message for ex in explained_result.explanations if ex.alert_level in ("warning", "critical")]
+            if xai_additions:
+                xai_message += " " + " ".join(xai_additions)
+                
+    except Exception as exc:
+        import traceback
+        logger.error("Processing failed: %s", exc)
+        traceback.print_exc()
+        features = {}
+        health_score = 75
+        score_band = "yellow"
+        risk_flags = {
+            "parkinson": 0, "asthma": 0, "cardiac": 0, "depression": 0, "stroke": 0
+        }
+        alert_flag = False
+        anomaly = 0.0
+        xai_message = str(exc)
 
     # Build advice
     advice_text = ""
     try:
         from services.llm_service import generate_advice
-        advice_text = await generate_advice(features, score_data)
+        advice_text = await generate_advice(
+            health_score,
+            risk_flags,
+            patient_id,
+        )
     except Exception:
-        advice_text = "Keep monitoring your voice health daily for the best insights."
+        advice_text = xai_message or "Keep monitoring your voice health daily for the best insights."
 
     # Insert session
     session_row = {
         "session_id": session_id,
         "patient_id": patient_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "health_score": score_data["health_score"],
-        "score_band": score_data["score_band"],
-        "risk_flags": score_data["risk_flags"],
-        "alert_flag": score_data["alert_flag"],
+        "health_score": health_score,
+        "score_band": score_band,
+        "risk_flags": risk_flags,
+        "alert_flag": alert_flag,
         "features": features,
         "advice_text": advice_text,
         "anomaly_score": anomaly,
@@ -129,9 +170,9 @@ async def upload_recording(
 
     return {
         "session_id": session_id,
-        "health_score": score_data["health_score"],
-        "score_band": score_data["score_band"],
-        "message": "Recording processed successfully",
+        "health_score": health_score,
+        "score_band": score_band,
+        "message": "Recording processed successfully via Biomarker Engine.",
     }
 
 
