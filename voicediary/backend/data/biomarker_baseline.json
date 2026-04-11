@@ -1,0 +1,15 @@
+{
+  "description": "WHO-informed healthy voice baseline ranges",
+  "version": "1.0",
+  "ranges": {
+    "tremor":             {"min": 0.0,  "max": 0.20, "unit": "normalized_f0_stddev"},
+    "breathlessness":     {"min": 0.0,  "max": 0.15, "unit": "normalized_rms_dip"},
+    "pitch_variation_cv": {"min": 0.05, "max": 0.25, "unit": "coefficient_of_variation"},
+    "speech_rate_ratio":  {"min": 0.55, "max": 0.80, "unit": "voiced_frames_ratio"},
+    "pause_score":        {"min": 0.0,  "max": 0.20, "unit": "normalized_pause_count"},
+    "jitter":             {"min": 0.0,  "max": 0.01, "unit": "relative_average_perturbation"},
+    "shimmer":            {"min": 0.0,  "max": 0.05, "unit": "local_shimmer_db"},
+    "mfcc_distance":      {"min": 0.0,  "max": 10.0, "unit": "euclidean_distance_from_baseline"}
+  },
+  "healthy_mfcc_mean": [-200, 100, -30, 20, -10, 8, -5, 4, -3, 2, -1, 1, -0.5]
+}
