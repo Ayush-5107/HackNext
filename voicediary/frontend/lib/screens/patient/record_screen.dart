@@ -274,7 +274,7 @@ class _RecordVoiceScreenState extends State<RecordVoiceScreen> {
               // 5 Key Biomarkers
               _biomarkerRow('Voice Tremors', biomarkers['tremors'] ?? '0.00%', Icons.waves_rounded),
               _biomarkerRow('Breathlessness', biomarkers['breathlessness'] ?? '0.00', Icons.air_rounded),
-              _biomarkerRow('Pitch Variation', biomarkers['pitch_variation'] ?? '0.00 Hz', Icons.Graphic_eq_rounded),
+              _biomarkerRow('Pitch Variation', biomarkers['pitch_variation'] ?? '0.00 Hz', Icons.graphic_eq_rounded),
               _biomarkerRow('Speech Rate', biomarkers['speech_rate'] ?? '0.00 syll/sec', Icons.speed_rounded),
               _biomarkerRow('Pause Patterns', biomarkers['pause_patterns'] ?? '0.00%', Icons.pause_circle_outline_rounded),
               
